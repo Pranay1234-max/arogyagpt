@@ -1,0 +1,649 @@
+import React, { useState, useRef, useEffect } from 'react';
+import ChatService from '../services/chatService';
+import { Send, Plus, Image as ImageIcon, Camera, MessageSquare, LogOut, User, Home, Stethoscope, Lightbulb, MessageCircle, Trash2, X, Check, Crown, Mic, MicOff, Share2, Download, MapPin } from 'lucide-react';
+import '../styles/chat.css';
+import CameraCapture from '../components/CameraCapture';
+import ReactMarkdown from 'react-markdown';
+import AuthService from '../services/authService';
+// @ts-ignore
+import html2pdf from 'html2pdf.js';
+import { useNavigate } from 'react-router-dom';
+
+const Chat = () => {
+    // Chat State
+    const [messages, setMessages] = useState([]);
+    const [input, setInput] = useState('');
+    const [loading, setLoading] = useState(false);
+
+    // Voice State
+    const [isListening, setIsListening] = useState(false);
+    const recognitionRef = useRef(null);
+
+    // Media State
+    const [selectedImage, setSelectedImage] = useState(null);
+    const [imagePreview, setImagePreview] = useState(null);
+    const [isCameraOpen, setIsCameraOpen] = useState(false);
+
+    // Sidebar State
+    const [history, setHistory] = useState([]);
+    const [activeChatId, setActiveChatId] = useState(null);
+    const [currentUser, setCurrentUser] = useState(null);
+
+    // Subscription State
+    const [showSubscription, setShowSubscription] = useState(false);
+    const [showProfile, setShowProfile] = useState(false);
+
+    const fileInputRef = useRef(null);
+    const navigate = useNavigate();
+    const messagesEndRef = useRef(null);
+
+    const [guestCount, setGuestCount] = useState(0);
+
+    // Initialize Speech Recognition
+    useEffect(() => {
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognitionRef.current = new SpeechRecognition();
+            recognitionRef.current.continuous = false;
+            recognitionRef.current.interimResults = false;
+
+            recognitionRef.current.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                setInput(prev => prev + (prev ? ' ' : '') + transcript);
+                setIsListening(false);
+            };
+
+            recognitionRef.current.onerror = (event) => {
+                console.error("Speech recognition error", event.error);
+                setIsListening(false);
+            };
+
+            recognitionRef.current.onend = () => {
+                setIsListening(false);
+            };
+        }
+    }, []);
+
+    const toggleListening = () => {
+        if (!recognitionRef.current) {
+            alert("Speech recognition is not supported in this browser.");
+            return;
+        }
+
+        if (isListening) {
+            recognitionRef.current.stop();
+            setIsListening(false);
+        } else {
+            // recognitionRef.current.lang = 'en-IN'; // Optional: Default to Indian English context
+            recognitionRef.current.start();
+            setIsListening(true);
+        }
+    };
+
+    // Fetch history on mount
+    useEffect(() => {
+        const user = AuthService.getCurrentUser();
+        setCurrentUser(user);
+
+        if (user) {
+            fetchHistory();
+        } else {
+            // Load guest count
+            const storedCount = localStorage.getItem('guestMessageCount');
+            if (storedCount) setGuestCount(parseInt(storedCount));
+        }
+    }, []);
+
+    // Auto-scroll to bottom of messages
+    useEffect(() => {
+        if (messagesEndRef.current) {
+            messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+        }
+    }, [messages]);
+
+    const fetchHistory = async () => {
+        try {
+            const data = await ChatService.getHistory();
+            setHistory(data.reverse());
+        } catch (err) {
+            console.error("Failed to fetch history", err);
+        }
+    };
+
+    const startNewChat = () => {
+        setMessages([]);
+        setInput('');
+        setSelectedImage(null);
+        setImagePreview(null);
+        setActiveChatId(null);
+    };
+
+    const handleDeleteChat = async (e, chatId) => {
+        e.stopPropagation(); // Prevent loading the chat
+        if (window.confirm("Are you sure you want to delete this chat?")) {
+            try {
+                await ChatService.deleteChat(chatId);
+                const updatedHistory = history.filter(item => item.chatId !== chatId);
+                setHistory(updatedHistory);
+
+                // If deleted chat was active, clear view
+                if (activeChatId === chatId) {
+                    startNewChat();
+                }
+            } catch (error) {
+                console.error("Failed to delete chat", error);
+            }
+        }
+    };
+
+    const loadChat = (historyItem) => {
+        setActiveChatId(historyItem.chatId);
+        const reconstructedMessages = [
+            {
+                text: historyItem.userMessage,
+                sender: 'user',
+                image: null
+            },
+            {
+                text: historyItem.aiResponse,
+                sender: 'bot',
+                severity: historyItem.severityLevel
+            }
+        ];
+        setMessages(reconstructedMessages);
+    };
+
+    const handleLogout = () => {
+        AuthService.logout();
+        navigate('/login');
+    };
+
+    const handleImageSelect = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const base64String = reader.result;
+                setSelectedImage(base64String);
+                setImagePreview(base64String);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleCameraCapture = (imageSrc) => {
+        setSelectedImage(imageSrc);
+        setImagePreview(imageSrc);
+        setIsCameraOpen(false);
+    };
+
+    const clearImage = () => {
+        setSelectedImage(null);
+        setImagePreview(null);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+    };
+
+    const submitMessage = async (text, image) => {
+        if (!text.trim() && !image) return;
+
+        // Check Guest Limit
+        if (!currentUser) {
+            if (guestCount >= 5) {
+                if (window.confirm("You have reached the limit of 5 free questions. Please Login or Register to continue.")) {
+                    navigate('/login');
+                }
+                return;
+            }
+        }
+
+        const userMessage = {
+            text: text,
+            sender: 'user',
+            image: image
+        };
+
+        setMessages(prev => [...prev, userMessage]);
+
+        // Clear input state if it matches (for manual sends)
+        if (text === input) setInput('');
+        clearImage();
+        setLoading(true);
+
+        try {
+            const payload = {
+                message: text,
+                image: image
+            };
+
+            let response;
+            if (currentUser) {
+                response = await ChatService.sendMessage(payload);
+            } else {
+                response = await ChatService.sendMessageGuest(payload);
+                // Increment guest count
+                const newCount = guestCount + 1;
+                setGuestCount(newCount);
+                localStorage.setItem('guestMessageCount', newCount.toString());
+            }
+
+            const botMessage = {
+                text: response.response,
+                sender: 'bot',
+                severity: response.severityLevel
+            };
+
+            setMessages(prev => [...prev, botMessage]);
+
+            if (currentUser) {
+                fetchHistory();
+            }
+        } catch (error) {
+            console.error("Chat error", error);
+            const errorMessage = {
+                text: "I'm sorry, I couldn't process that. Please try again.",
+                sender: 'bot',
+                severity: 'LOW'
+            };
+            setMessages(prev => [...prev, errorMessage]);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleCardClick = (text, autoSend = false) => {
+        if (autoSend) {
+            submitMessage(text, null);
+        } else {
+            setInput(text);
+        }
+    };
+
+    const handleSend = async (e) => {
+        e.preventDefault();
+        submitMessage(input, selectedImage);
+    };
+
+    const handleShare = (text) => {
+        const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+        window.open(url, '_blank');
+    };
+
+    const handleDownloadPDF = (text) => {
+        const element = document.createElement('div');
+        element.innerHTML = `
+            <div style="padding: 20px; font-family: sans-serif; color: #1e293b;">
+                <div style="display: flex; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #10b981; padding-bottom: 10px;">
+                    <h1 style="color: #10b981; margin: 0;">ArogyaGPT</h1>
+                    <span style="margin-left: auto; color: #64748b; font-size: 0.9rem;">Medical Assessment</span>
+                </div>
+                <div style="font-size: 14px; line-height: 1.6; white-space: pre-wrap;">
+                    ${text.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}
+                </div>
+                <div style="margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 10px; font-size: 0.8rem; color: #94a3b8; text-align: center;">
+                    <p>Disclaimer: This is AI-generated advice. Please consult a qualified doctor for medical decisions.</p>
+                </div>
+            </div>
+        `;
+
+        const opt = {
+            margin: 10,
+            filename: 'ArogyaGPT_Remedy.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        html2pdf().set(opt).from(element).save();
+    };
+
+    const handleFindDoctors = () => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    const url = `https://www.google.com/maps/search/Ayurvedic+Doctor/@${latitude},${longitude},14z`;
+                    window.open(url, '_blank');
+                },
+                (error) => {
+                    // Fallback if location denied
+                    console.warn("Location denied", error);
+                    window.open('https://www.google.com/maps/search/Ayurvedic+Doctor+near+me', '_blank');
+                }
+            );
+        } else {
+            window.open('https://www.google.com/maps/search/Ayurvedic+Doctor+near+me', '_blank');
+        }
+    };
+
+    return (
+        <div className="app-layout">
+            <CameraCapture
+                isOpen={isCameraOpen}
+                onClose={() => setIsCameraOpen(false)}
+                onCapture={handleCameraCapture}
+            />
+
+            {/* Subscription Modal */}
+            {showSubscription && (
+                <div className="subscription-overlay">
+                    <div className="subscription-modal">
+                        <button className="close-modal" onClick={() => setShowSubscription(false)}>
+                            <X size={24} />
+                        </button>
+                        <div className="sub-header">
+                            <Crown size={40} color="#f59e0b" fill="#f59e0b" />
+                            <h2>Upgrade to Premium</h2>
+                            <p>Unlock unlimited access to advanced health insights.</p>
+                        </div>
+
+                        <div className="pricing-cards">
+                            <div className="price-card">
+                                <h3>Monthly</h3>
+                                <div className="price">₹199<span>/mo</span></div>
+                                <ul className="features">
+                                    <li><Check size={16} color="#10b981" /> Unlimited Questions</li>
+                                    <li><Check size={16} color="#10b981" /> Image Analysis</li>
+                                    <li><Check size={16} color="#10b981" /> Chat History</li>
+                                </ul>
+                                <button className="sub-btn">Choose Monthly</button>
+                            </div>
+                            <div className="price-card popular">
+                                <div className="popular-tag">Best Value</div>
+                                <h3>Yearly</h3>
+                                <div className="price">₹1,999<span>/yr</span></div>
+                                <ul className="features">
+                                    <li><Check size={16} color="#10b981" /> All Monthly Features</li>
+                                    <li><Check size={16} color="#10b981" /> Priority Support</li>
+                                    <li><Check size={16} color="#10b981" /> Exclusive Guides</li>
+                                </ul>
+                                <button className="sub-btn primary">Choose Yearly</button>
+                            </div>
+                        </div>
+                        <p className="secure-note">Secured by Razorpay. Cancel anytime.</p>
+                    </div>
+                </div>
+            )}
+
+            {/* Profile Modal */}
+            {showProfile && (
+                <div className="subscription-overlay">
+                    <div className="subscription-modal" style={{ maxWidth: '400px', padding: '2rem' }}>
+                        <button className="close-modal" onClick={() => setShowProfile(false)}>
+                            <X size={24} />
+                        </button>
+                        <div className="sub-header" style={{ marginBottom: '1.5rem' }}>
+                            <div style={{
+                                width: '80px', height: '80px', borderRadius: '50%', background: '#3b82f6',
+                                color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                fontSize: '2rem', fontWeight: 'bold', marginBottom: '1rem'
+                            }}>
+                                {currentUser?.fullName?.charAt(0) || 'G'}
+                            </div>
+                            <h2>{currentUser?.fullName || 'Guest User'}</h2>
+                            <p style={{ fontSize: '0.9rem' }}>{currentUser?.email || 'No account linked'}</p>
+                        </div>
+
+                        <div style={{ textAlign: 'center' }}>
+                            <div style={{ padding: '1rem', background: '#f8fafc', borderRadius: '12px', marginBottom: '1.5rem' }}>
+                                <p style={{ margin: '0', fontWeight: '600', color: '#64748b', fontSize: '0.9rem' }}>Plan Status</p>
+                                <p style={{ margin: '0.2rem 0 0 0', fontWeight: '700', color: '#10b981' }}>Free Basic Plan</p>
+                            </div>
+
+                            {currentUser ? (
+                                <button
+                                    onClick={handleLogout}
+                                    style={{
+                                        width: '100%', padding: '0.8rem', borderRadius: '10px', border: '1px solid #ef4444',
+                                        background: '#fff', color: '#ef4444', fontWeight: '600', cursor: 'pointer',
+                                        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem'
+                                    }}
+                                >
+                                    <LogOut size={18} /> Logout
+                                </button>
+                            ) : (
+                                <button
+                                    onClick={() => navigate('/login')}
+                                    className="sub-btn primary"
+                                    style={{ width: '100%' }}
+                                >
+                                    Login / Register
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* LEft Sidebar */}
+            <aside className="sidebar">
+                <div className="sidebar-top">
+                    <div className="logo-section">
+                        <div className="logo-icon">
+                            <MessageCircle size={24} color="white" fill="white" />
+                        </div>
+                        <span className="logo-text">ArogyaGPT</span>
+                    </div>
+                    <button className="new-chat-btn" onClick={startNewChat}>
+                        <Plus size={18} /> New Chat
+                    </button>
+                </div>
+
+                <div className="history-section">
+                    <h3 className="section-title">CHAT HISTORY</h3>
+                    <div className="history-list">
+                        {history.map((item) => (
+                            <div
+                                key={item.chatId}
+                                className={`history-item ${activeChatId === item.chatId ? 'active' : ''}`}
+                                onClick={() => loadChat(item)}
+                            >
+                                <MessageSquare size={16} className="history-icon" />
+                                <span className="history-text">{item.userMessage}</span>
+                                <button
+                                    className="delete-chat-btn"
+                                    onClick={(e) => handleDeleteChat(e, item.chatId)}
+                                    title="Delete chat"
+                                >
+                                    <Trash2 size={14} />
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="user-profile-section">
+                    <div className="user-avatar">
+                        {currentUser?.fullName?.charAt(0) || 'U'}
+                    </div>
+                    <div className="user-info">
+                        <p className="user-name">{currentUser?.fullName || 'Guest User'}</p>
+                        <p className="user-role">
+                            <button className="upgrade-link" onClick={() => setShowSubscription(true)}>
+                                Upgrade to Premium
+                            </button>
+                        </p>
+                    </div>
+                    <button className="logout-btn" onClick={handleLogout} title="Logout">
+                        <LogOut size={18} />
+                    </button>
+                </div>
+            </aside>
+
+            {/* Main Chat Area */}
+            <main className="chat-main">
+                <header className="chat-header">
+                    <div className="header-left">
+                        <h1>Health Assistant</h1>
+                        <p>Ask me anything about your health</p>
+                    </div>
+                    <div className="header-right">
+                        <button className="icon-btn" onClick={() => setShowSubscription(true)} title="Subscription">
+                            <Crown size={20} color="#f59e0b" />
+                        </button>
+                        <button className="icon-btn"><MessageSquare size={20} /></button>
+                        <button className="icon-btn" onClick={() => setShowProfile(true)} title="Profile">
+                            <User size={20} />
+                        </button>
+                    </div>
+                </header>
+
+                <div className="messages-area">
+                    {messages.length === 0 ? (
+                        <div className="welcome-screen">
+                            <div className="bot-avatar-large">
+                                <div className="bot-icon-inner">
+                                    <div className="bot-eyes"></div>
+                                </div>
+                            </div>
+                            <h2>How can I help you today?</h2>
+                            <p>Describe your symptoms, and I'll provide guidance and recommendations.</p>
+
+                            <div className="suggestion-cards">
+                                <button className="suggestion-card" onClick={() => handleCardClick("Suggest natural home remedies for...")}>
+                                    <div className="card-icon"><Home size={24} /></div>
+                                    <span>Natural Remedies</span>
+                                </button>
+                                <button className="suggestion-card" onClick={handleFindDoctors}>
+                                    <div className="card-icon"><Stethoscope size={24} /></div>
+                                    <span>Find Doctors</span>
+                                </button>
+                                <button className="suggestion-card" onClick={() => handleCardClick("Suggest 5 essential daily health tips for a healthy lifestyle.", true)}>
+                                    <div className="card-icon"><Lightbulb size={24} /></div>
+                                    <span>Health Tips</span>
+                                </button>
+                                <button className="suggestion-card" onClick={() => handleCardClick("Please analyze this medical report image for me. Explain the abnormal values and suggest diet.", false)}>
+                                    <div className="card-icon"><MessageSquare size={24} /></div>
+                                    <span>Analyze Report</span>
+                                </button>
+                                <button className="suggestion-card" onClick={() => handleCardClick("I want to know my Ayurvedic Body Type (Dosha). Please start the quiz.", true)}>
+                                    <div className="card-icon"><User size={24} /></div>
+                                    <span>Know Your Dosha</span>
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="messages-list">
+                            {messages.map((msg, idx) => (
+                                <div key={idx} className={`message-wrapper ${msg.sender}`}>
+                                    <div className={`message-bubble ${msg.severity ? 'severity-' + msg.severity.toLowerCase() : ''}`}>
+                                        {msg.image && (
+                                            <img src={msg.image} alt="User upload" className="message-image" />
+                                        )}
+                                        {msg.sender === 'bot' ? (
+                                            <ReactMarkdown>{msg.text}</ReactMarkdown>
+                                        ) : (
+                                            <div>{msg.text}</div>
+                                        )}
+
+                                        {msg.sender === 'bot' && (
+                                            <div className="message-actions">
+                                                {msg.severity && (
+                                                    <div className={`severity-tag ${msg.severity}`}>
+                                                        {msg.severity === 'HIGH' ? 'High Severity' : msg.severity === 'MEDIUM' ? 'Medium Severity' : 'Low Severity'}
+                                                    </div>
+                                                )}
+                                                <div style={{ display: 'flex', gap: '8px', marginLeft: 'auto' }}>
+                                                    <button
+                                                        className="download-btn"
+                                                        onClick={() => handleDownloadPDF(msg.text)}
+                                                        title="Download as PDF"
+                                                        style={{
+                                                            background: 'none',
+                                                            border: 'none',
+                                                            cursor: 'pointer',
+                                                            color: '#3b82f6',
+                                                            display: 'inline-flex',
+                                                            alignItems: 'center'
+                                                        }}
+                                                    >
+                                                        <Download size={16} />
+                                                    </button>
+                                                    <button
+                                                        className="share-btn"
+                                                        onClick={() => handleShare(msg.text)}
+                                                        title="Share on WhatsApp"
+                                                        style={{
+                                                            background: 'none',
+                                                            border: 'none',
+                                                            cursor: 'pointer',
+                                                            color: '#25D366',
+                                                            display: 'inline-flex',
+                                                            alignItems: 'center'
+                                                        }}
+                                                    >
+                                                        <Share2 size={16} />
+                                                    </button>
+                                                </div>
+
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                            {loading && (
+                                <div className="message-wrapper bot">
+                                    <div className="typing-indicator">
+                                        <span></span><span></span><span></span>
+                                    </div>
+                                </div>
+                            )}
+                            <div ref={messagesEndRef} />
+                        </div>
+                    )}
+                </div>
+
+                <div className="input-footer">
+                    {imagePreview && (
+                        <div className="image-preview-container">
+                            <img src={imagePreview} alt="Preview" />
+                            <button className="close-preview" onClick={clearImage}>×</button>
+                        </div>
+                    )}
+                    <div className="input-bar">
+                        <input
+                            type="text"
+                            placeholder={isListening ? "Listening..." : "Describe your symptoms..."}
+                            value={input}
+                            onChange={(e) => setInput(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleSend(e)}
+                            disabled={loading}
+                        />
+                        <div className="input-actions">
+                            {/* Mic Button */}
+                            <button
+                                type="button"
+                                onClick={toggleListening}
+                                title={isListening ? "Stop Listening" : "Start Voice Input"}
+                                className={isListening ? "mic-active" : ""}
+                            >
+                                {isListening ? <MicOff size={20} color="#ef4444" /> : <Mic size={20} />}
+                            </button>
+
+                            <input
+                                type="file"
+                                ref={fileInputRef}
+                                style={{ display: 'none' }}
+                                accept="image/*"
+                                onChange={handleImageSelect}
+                            />
+                            <button type="button" onClick={() => fileInputRef.current.click()} title="Upload Image">
+                                <ImageIcon size={20} />
+                            </button>
+                            <button type="button" onClick={() => setIsCameraOpen(true)} title="Take Photo">
+                                <Camera size={20} />
+                            </button>
+                            <button type="button" className="send-btn" onClick={handleSend} disabled={loading || (!input && !selectedImage)}>
+                                <Send size={18} fill="white" />
+                            </button>
+                        </div>
+                    </div>
+                    <div className="disclaimer">
+                        ArogyaGPT is an AI assistant. Always consult healthcare professionals for medical advice.
+                    </div>
+                </div>
+            </main>
+        </div>
+    );
+};
+
+export default Chat;
