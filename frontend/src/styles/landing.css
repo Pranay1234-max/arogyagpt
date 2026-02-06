@@ -74,7 +74,6 @@ body {
     line-height: 1.1;
     color: var(--text-primary);
     margin-bottom: 1.5rem;
-    opacity: 0;
     animation: fadeInUp 0.8s ease-out forwards;
 }
 
@@ -91,7 +90,6 @@ body {
     color: var(--text-secondary);
     font-weight: 500;
     margin-bottom: 1rem;
-    opacity: 0;
     animation: fadeInUp 0.8s ease-out 0.2s forwards;
 }
 
@@ -100,7 +98,6 @@ body {
     color: var(--text-secondary);
     line-height: 1.7;
     margin-bottom: 2.5rem;
-    opacity: 0;
     animation: fadeInUp 0.8s ease-out 0.4s forwards;
 }
 
@@ -108,7 +105,6 @@ body {
 .hero-buttons {
     display: flex;
     gap: 1rem;
-    opacity: 0;
     animation: fadeInUp 0.8s ease-out 0.6s forwards;
 }
 
@@ -158,7 +154,6 @@ body {
     display: flex;
     gap: 2rem;
     margin-top: 4rem;
-    opacity: 0;
     animation: fadeInUp 0.8s ease-out 0.8s forwards;
 }
 
@@ -197,7 +192,6 @@ body {
     align-items: center;
     position: relative;
     padding-left: 2rem;
-    opacity: 0;
     animation: fadeInRight 1s ease-out 0.2s forwards;
 }
 
@@ -652,7 +646,6 @@ body {
 
 /* Scroll Reveal Animations */
 .reveal {
-    opacity: 0;
     transform: translateY(30px);
     transition: all 0.8s ease-out;
 }
@@ -714,5 +707,717 @@ body {
 
     to {
         width: 100%
+    }
+}
+
+/* Orbit Animation Styles */
+.hero-animation-container {
+    position: relative;
+    width: 500px;
+    height: 500px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.orbit-core {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 40px rgba(16, 185, 129, 0.3);
+    z-index: 10;
+    animation: pulseCore 3s ease-in-out infinite;
+}
+
+.core-pulse {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid #10b981;
+    opacity: 0;
+    animation: ripple 2s linear infinite;
+}
+
+.orbit-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px dashed rgba(16, 185, 129, 0.2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.ring-1 {
+    width: 250px;
+    height: 250px;
+    animation: rotateLeft 20s linear infinite;
+    z-index: 5;
+}
+
+.ring-2 {
+    width: 380px;
+    height: 380px;
+    border: 1px solid rgba(59, 130, 246, 0.1);
+    animation: rotateRight 30s linear infinite;
+    z-index: 4;
+}
+
+.ring-3 {
+    width: 480px;
+    height: 480px;
+    border: 1px dotted rgba(245, 158, 11, 0.2);
+    animation: rotateLeft 40s linear infinite;
+    opacity: 0.6;
+    z-index: 3;
+}
+
+.orbiting-item {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-origin: center center;
+}
+
+.item-1 {
+    transform: rotate(0deg) translate(125px) rotate(0deg);
+}
+
+.ring-1 .item-1 .orbit-icon-bg {
+    animation: counterRotateLeft 20s linear infinite;
+}
+
+.item-2 {
+    transform: rotate(120deg) translate(125px) rotate(-120deg);
+}
+
+.ring-1 .item-2 .orbit-icon-bg {
+    animation: counterRotateLeft 20s linear infinite;
+}
+
+.item-4 {
+    transform: rotate(240deg) translate(125px) rotate(-240deg);
+}
+
+.ring-1 .item-4 .orbit-icon-bg {
+    animation: counterRotateLeft 20s linear infinite;
+}
+
+.item-3 {
+    transform: rotate(90deg) translate(190px) rotate(-90deg);
+}
+
+.ring-2 .item-3 .orbit-icon-bg {
+    animation: counterRotateRight 30s linear infinite;
+}
+
+.item-5 {
+    transform: rotate(270deg) translate(190px) rotate(-270deg);
+}
+
+.ring-2 .item-5 .orbit-icon-bg {
+    animation: counterRotateRight 30s linear infinite;
+}
+
+.item-6 {
+    transform: rotate(45deg) translate(240px) rotate(-45deg);
+}
+
+.ring-3 .item-6 .orbit-icon-bg {
+    animation: counterRotateLeft 40s linear infinite;
+}
+
+.item-7 {
+    transform: rotate(225deg) translate(240px) rotate(-225deg);
+}
+
+.ring-3 .item-7 .orbit-icon-bg {
+    animation: counterRotateLeft 40s linear infinite;
+}
+
+
+.orbit-icon-bg {
+    width: 50px;
+    height: 50px;
+    background: white;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s;
+}
+
+.orbit-icon-bg:hover {
+    transform: scale(1.1);
+    cursor: pointer;
+}
+
+/* Animations */
+@keyframes rotateLeft {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes rotateRight {
+    from {
+        transform: rotate(360deg);
+    }
+
+    to {
+        transform: rotate(0deg);
+    }
+}
+
+@keyframes counterRotateLeft {
+    from {
+        transform: rotate(360deg);
+    }
+
+    /* Starts at 360 to counter rotateLeft's 0->360? No, needs to go -360 */
+    to {
+        transform: rotate(0deg);
+    }
+}
+
+/* Wait, simple counter rotation: if parent rotates +360, child must rotate -360 */
+@keyframes counterRotateLeft {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(-360deg);
+    }
+}
+
+@keyframes counterRotateRight {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes pulseCore {
+
+    0%,
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+    }
+
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 40px rgba(16, 185, 129, 0.5);
+    }
+}
+
+@keyframes ripple {
+    0% {
+        transform: scale(1);
+        opacity: 0.8;
+    }
+
+    100% {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+}
+
+/* Adjust Responsive */
+@media (max-width: 768px) {
+    .hero-animation-container {
+        width: 320px;
+        height: 320px;
+        transform: scale(0.8);
+    }
+}
+
+/* Feature Highlight Section */
+.feature-highlight-section {
+    padding: 6rem 8%;
+    background: white;
+    overflow: hidden;
+}
+
+.feature-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4rem;
+}
+
+.feature-text-content {
+    flex: 1;
+    max-width: 500px;
+}
+
+.feature-visual {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: #ecfdf5;
+    color: #10b981;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+}
+
+.feature-title {
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+}
+
+.text-highlight {
+    color: var(--primary-color);
+}
+
+.feature-description {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+}
+
+.feature-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 1.1rem;
+    transition: gap 0.3s;
+}
+
+.feature-link:hover {
+    gap: 0.8rem;
+}
+
+/* Chat Mockup Styles */
+.chat-interface-mockup {
+    width: 100%;
+    max-width: 380px;
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+    border: 1px solid #f1f5f9;
+    overflow: hidden;
+}
+
+.chat-header {
+    padding: 1rem 1.5rem;
+    background: white;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.bot-avatar-sm {
+    width: 40px;
+    height: 40px;
+    background: var(--primary-color);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chat-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.bot-name {
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+}
+
+.status-dot-container {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    background: #10b981;
+    border-radius: 50%;
+}
+
+.chat-body-mock {
+    padding: 1.5rem;
+    background: #f8fafc;
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.mock-message {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-end;
+}
+
+.bot-msg {
+    align-self: flex-start;
+}
+
+.user-msg {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+    /* Flip for user */
+}
+
+.msg-avatar {
+    width: 32px;
+    height: 32px;
+    background: var(--primary-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.user-avatar-bg {
+    background: #3b82f6;
+}
+
+.msg-bubble {
+    background: white;
+    padding: 1rem;
+    border-radius: 18px;
+    border-top-left-radius: 4px;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+    max-width: 80%;
+}
+
+.user-bubble {
+    background: #3b82f6;
+    color: white;
+    border-top-left-radius: 18px;
+    border-top-right-radius: 4px;
+}
+
+.chat-input-mock {
+    padding: 1rem 1.5rem;
+    background: white;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.placeholder-text {
+    color: #94a3b8;
+    font-size: 0.95rem;
+}
+
+.send-btn-mock {
+    width: 36px;
+    height: 36px;
+    background: var(--primary-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Process Cards Section */
+.process-section {
+    padding: 6rem 8%;
+    background: #f8fafc;
+}
+
+.center {
+    text-align: center;
+    margin: 0 auto 4rem auto;
+}
+
+.process-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2.5rem;
+}
+
+.process-card {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 24px;
+    position: relative;
+    border: 1px solid #f1f5f9;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.step-number-badge {
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 40px;
+    background: var(--text-primary);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    border: 4px solid white;
+}
+
+.process-icon-container {
+    width: 80px;
+    height: 80px;
+    background: #f8fafc;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    margin-top: 1rem;
+}
+
+.process-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.8rem;
+}
+
+.process-desc {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 968px) {
+    .feature-content {
+        flex-direction: column;
+    }
+
+    .feature-text-content {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .feature-link {
+        justify-content: center;
+    }
+}
+
+
+/* Remedies Highlight Section */
+.remedies-section {
+    padding: 6rem 8%;
+    background: #f0fdfa;
+    /* Very light teal bg */
+    overflow: hidden;
+}
+
+.remedies-content {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 4rem;
+}
+
+.remedies-text {
+    flex: 1;
+    max-width: 450px;
+    padding-top: 2rem;
+}
+
+.remedies-title {
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+}
+
+.remedies-description {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+}
+
+.remedies-list-container {
+    flex: 1;
+    position: relative;
+    max-width: 600px;
+    background: white;
+    padding: 1.5rem;
+    border-radius: 32px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05);
+}
+
+.remedies-scroll-area {
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 1.5rem;
+    /* Space for scrollbar */
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    /* Hide default scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+.remedies-scroll-area::-webkit-scrollbar {
+    width: 6px;
+}
+
+.remedies-scroll-area::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.remedies-scroll-area::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 20px;
+}
+
+.remedy-card {
+    display: flex;
+    gap: 1.2rem;
+    padding: 1rem;
+    border-radius: 20px;
+    background: white;
+    transition: background 0.3s;
+    position: relative;
+    align-items: center;
+}
+
+.remedy-card:hover {
+    background: #f8fafc;
+}
+
+.remedy-img-placeholder {
+    width: 80px;
+    height: 80px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.remedy-info h4 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 0.5rem 0;
+}
+
+.remedy-info p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.remedy-like-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.remedy-like-btn:hover {
+    color: #ef4444;
+}
+
+.view-all-link {
+    text-align: center;
+    padding-top: 1rem;
+}
+
+.view-all-link a {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+}
+
+/* Custom Scrollbar visual track on the right side if needed essentially */
+.custom-scrollbar-track {
+    position: absolute;
+    right: 10px;
+    top: 20px;
+    bottom: 20px;
+    width: 4px;
+    background: #f1f5f9;
+    border-radius: 10px;
+    pointer-events: none;
+    /* Just visual if we rely on native scroll */
+    display: none;
+    /* Using native scrollbar styling above instead */
+}
+
+@media (max-width: 968px) {
+    .remedies-content {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .remedies-text {
+        max-width: 100%;
+        padding-top: 0;
+    }
+
+    .remedies-list-container {
+        width: 100%;
     }
 }

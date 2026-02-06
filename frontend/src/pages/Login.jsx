@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthService from '../services/authService';
-import { ArrowLeft, Check, Heart, Mail, Lock } from 'lucide-react';
+import { ArrowLeft, Check, Heart, Mail, Lock, Sparkles, Activity } from 'lucide-react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
+import AOS from 'aos';
+import 'aos/dist/aos.css';
 import '../styles/auth_premium.css';
 
 const Login = () => {
@@ -29,6 +33,62 @@ const Login = () => {
         }
     };
 
+    useGSAP(() => {
+        // Left Panel Animations
+        const tl = gsap.timeline();
+
+        tl.from(".auth-brand-title", {
+            y: 30,
+            opacity: 0,
+            duration: 0.8,
+            ease: "power3.out",
+            delay: 0.2
+        })
+            .from(".auth-brand-subtitle", {
+                y: 20,
+                opacity: 0,
+                duration: 0.8,
+                ease: "power3.out"
+            }, "-=0.6")
+            .from(".feature-item", {
+                x: -20,
+                opacity: 0,
+                duration: 0.6,
+                stagger: 0.2,
+                ease: "power2.out"
+            }, "-=0.4")
+            .from(".floating-icon", {
+                scale: 0,
+                opacity: 0,
+                duration: 0.8,
+                stagger: 0.1,
+                ease: "back.out(1.7)"
+            }, "-=0.8");
+
+        // Continuous Floating Animation
+        gsap.to(".floating-icon", {
+            y: -10,
+            duration: 2,
+            yoyo: true,
+            repeat: -1,
+            ease: "sine.inOut",
+            stagger: {
+                each: 0.5,
+                from: "random"
+            }
+        });
+
+    });
+
+    React.useEffect(() => {
+        AOS.init({
+            duration: 800,
+            once: true,
+            easing: 'ease-out',
+            offset: 50
+        });
+    }, []);
+
     return (
         <div className="auth-premium-container">
             {/* Back Button */}
@@ -41,8 +101,16 @@ const Login = () => {
             <div className="auth-card-wrapper">
                 {/* Left Side - Teal Panel */}
                 <div className="auth-premium-left">
+                    {/* Decorative Floating Icons */}
+                    <div className="floating-icon icon-1" style={{ position: 'absolute', top: '15%', right: '15%', opacity: 0.6 }}>
+                        <Sparkles size={24} color="rgba(255,255,255,0.8)" />
+                    </div>
+                    <div className="floating-icon icon-2" style={{ position: 'absolute', bottom: '20%', left: '10%', opacity: 0.5 }}>
+                        <Activity size={24} color="rgba(255,255,255,0.8)" />
+                    </div>
+
                     <div className="auth-left-content">
-                        <div className="feature-image-circle">
+                        <div className="feature-image-circle floating-icon">
                             <Heart size={48} fill="white" color="white" />
                         </div>
                         <h1 className="auth-brand-title">Welcome to ArogyaGPT</h1>
@@ -67,7 +135,11 @@ const Login = () => {
 
                 {/* Right Side - Form */}
                 <div className="auth-premium-right">
-                    <div className="auth-form-container">
+                    <div
+                        className="auth-form-container"
+                        data-aos="fade-left"
+                        data-aos-delay="200"
+                    >
                         <div className="form-header">
                             <h2 className="form-title">Welcome Back</h2>
                             <p className="form-subtitle">Login to continue your health journey</p>

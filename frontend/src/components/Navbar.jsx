@@ -1,7 +1,28 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { MessageSquare } from 'lucide-react';
 import AuthService from '../services/authService';
 import '../styles/global.css';
+
+const LogoIcon = () => (
+    <motion.div
+        style={{
+            width: '35px',
+            height: '35px',
+            background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+            borderRadius: '10px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 4px 6px rgba(16, 185, 129, 0.2)'
+        }}
+        animate={{ scale: [1, 1.05, 1] }}
+        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+    >
+        <MessageSquare size={20} color="white" fill="white" />
+    </motion.div>
+);
 
 const Navbar = () => {
     const navigate = useNavigate();
@@ -9,15 +30,16 @@ const Navbar = () => {
 
     const handleLogout = () => {
         AuthService.logout();
-        navigate('/login');
+        navigate('/');
     };
 
     return (
         <nav style={styles.navbar}>
             <div className="container" style={styles.container}>
                 <div style={styles.brand}>
-                    <Link to="/" style={styles.logoLink}>
-                        ArogyaGPT
+                    <Link to="/" style={{ ...styles.logoLink, display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <LogoIcon />
+                        <span>ArogyaGPT</span>
                     </Link>
                 </div>
 
@@ -25,6 +47,7 @@ const Navbar = () => {
                     {isAuthenticated ? (
                         <>
                             <Link to="/chat" style={styles.link}>Chat</Link>
+                            <Link to="/community" style={styles.link}>Community</Link>
                             <Link to="/history" style={styles.link}>History</Link>
                             <button onClick={handleLogout} style={styles.logoutBtn}>
                                 Logout

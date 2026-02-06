@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import ChatService from '../services/chatService';
-import { Send, Plus, Image as ImageIcon, Camera, MessageSquare, LogOut, User, Home, Stethoscope, Lightbulb, MessageCircle, Trash2, X, Check, Crown, Mic, MicOff, Share2, Download, MapPin } from 'lucide-react';
+import { Send, Plus, Image as ImageIcon, Camera, MessageSquare, LogOut, User, Home, Stethoscope, Lightbulb, MessageCircle, Trash2, X, Check, Crown, Mic, MicOff, Share2, Download, MapPin, Volume2, StopCircle, Users } from 'lucide-react';
 import '../styles/chat.css';
 import CameraCapture from '../components/CameraCapture';
 import ReactMarkdown from 'react-markdown';
@@ -14,6 +14,8 @@ const Chat = () => {
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
+    const [language, setLanguage] = useState('English');
+    const [speakingMessageId, setSpeakingMessageId] = useState(null);
 
     // Voice State
     const [isListening, setIsListening] = useState(false);
@@ -155,7 +157,7 @@ const Chat = () => {
 
     const handleLogout = () => {
         AuthService.logout();
-        navigate('/login');
+        navigate('/');
     };
 
     const handleImageSelect = (e) => {
@@ -212,7 +214,8 @@ const Chat = () => {
         try {
             const payload = {
                 message: text,
-                image: image
+                image: image,
+                language: language
             };
 
             let response;
@@ -313,6 +316,51 @@ const Chat = () => {
         } else {
             window.open('https://www.google.com/maps/search/Ayurvedic+Doctor+near+me', '_blank');
         }
+    };
+
+    const handleSpeak = (text, messageId) => {
+        if (speakingMessageId === messageId) {
+            window.speechSynthesis.cancel();
+            setSpeakingMessageId(null);
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+
+        // 1. Clean Text
+        const cleanText = text
+            .replace(/[*#`_]/g, '')
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+            .replace(/\n+/g, '. ');
+
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+
+        // 2. Voice Selection
+        const voices = window.speechSynthesis.getVoices();
+        let selectedVoice = null;
+
+        if (language === 'Hindi' || language === 'Marathi') {
+            selectedVoice = voices.find(voice =>
+                (voice.lang.includes('hi') || voice.lang.includes('mr') || voice.name.includes('India'))
+                && !voice.name.includes('English')
+            );
+            if (!selectedVoice) selectedVoice = voices.find(voice => voice.lang.includes('IN'));
+        }
+
+        if (selectedVoice) {
+            utterance.voice = selectedVoice;
+            utterance.lang = selectedVoice.lang;
+        } else {
+            if (language === 'Hindi') utterance.lang = 'hi-IN';
+            else if (language === 'Marathi') utterance.lang = 'mr-IN';
+            else utterance.lang = 'en-US';
+        }
+
+        utterance.onerror = () => setSpeakingMessageId(null);
+
+        utterance.onend = () => setSpeakingMessageId(null);
+        setSpeakingMessageId(messageId);
+        window.speechSynthesis.speak(utterance);
     };
 
     return (
@@ -428,6 +476,15 @@ const Chat = () => {
                     </button>
                 </div>
 
+                <div className="sidebar-nav">
+                    <button className="nav-item" onClick={() => navigate('/')}>
+                        <Home size={18} /> Home
+                    </button>
+                    <button className="nav-item" onClick={() => navigate('/community')}>
+                        <Users size={18} /> Community
+                    </button>
+                </div>
+
                 <div className="history-section">
                     <h3 className="section-title">CHAT HISTORY</h3>
                     <div className="history-list">
@@ -477,11 +534,31 @@ const Chat = () => {
                         <p>Ask me anything about your health</p>
                     </div>
                     <div className="header-right">
+                        <select
+                            className="language-selector"
+                            value={language}
+                            onChange={(e) => setLanguage(e.target.value)}
+                            style={{
+                                padding: '6px 12px',
+                                borderRadius: '20px',
+                                border: '1px solid #e2e8f0',
+                                background: 'white',
+                                color: '#64748b',
+                                fontSize: '0.9rem',
+                                cursor: 'pointer',
+                                outline: 'none',
+                                marginRight: '10px'
+                            }}
+                        >
+                            <option value="English">English</option>
+                            <option value="Marathi">Marathi</option>
+                            <option value="Hindi">Hindi</option>
+                        </select>
                         <button className="icon-btn" onClick={() => setShowSubscription(true)} title="Subscription">
                             <Crown size={20} color="#f59e0b" />
                         </button>
                         <button className="icon-btn"><MessageSquare size={20} /></button>
-                        <button className="icon-btn" onClick={() => setShowProfile(true)} title="Profile">
+                        <button className="icon-btn" onClick={() => navigate('/profile')} title="Profile">
                             <User size={20} />
                         </button>
                     </div>
@@ -543,6 +620,21 @@ const Chat = () => {
                                                     </div>
                                                 )}
                                                 <div style={{ display: 'flex', gap: '8px', marginLeft: 'auto' }}>
+                                                    <button
+                                                        className="speak-btn"
+                                                        onClick={() => handleSpeak(msg.text, idx)}
+                                                        title={speakingMessageId === idx ? "Stop Speaking" : "Read Aloud"}
+                                                        style={{
+                                                            background: 'none',
+                                                            border: 'none',
+                                                            cursor: 'pointer',
+                                                            color: speakingMessageId === idx ? '#ef4444' : '#64748b',
+                                                            display: 'inline-flex',
+                                                            alignItems: 'center'
+                                                        }}
+                                                    >
+                                                        {speakingMessageId === idx ? <StopCircle size={16} /> : <Volume2 size={16} />}
+                                                    </button>
                                                     <button
                                                         className="download-btn"
                                                         onClick={() => handleDownloadPDF(msg.text)}

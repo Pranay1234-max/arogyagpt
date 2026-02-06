@@ -26,11 +26,17 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 403) {
-      console.warn(`403 Forbidden on ${error.config.url}. Redirecting to login.`);
-      // Clear token and redirect to login if token is invalid/expired
+    // Check for 401 (Unauthorized) - Token expired or invalid
+    if (error.response && error.response.status === 401) {
+      console.warn(`401 Unauthorized on ${error.config.url}. Redirecting to login.`);
       localStorage.removeItem('token');
+      localStorage.removeItem('user');
       window.location.href = '/login';
+    }
+    // Check for 403 (Forbidden) - Authenticated but not allowed
+    if (error.response && error.response.status === 403) {
+      console.warn(`403 Forbidden on ${error.config.url}.`);
+      // Do NOT logout automatically on 403
     }
     return Promise.reject(error);
   }

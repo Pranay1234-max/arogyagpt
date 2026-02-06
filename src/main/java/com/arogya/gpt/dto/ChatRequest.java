@@ -40,4 +40,14 @@ public class ChatRequest {
     public void setImage(String image) {
         this.image = image;
     }
+
+    private String language;
+
+    public String getLanguage() {
+        return language;
+    }
+
+    public void setLanguage(String language) {
+        this.language = language;
+    }
 }

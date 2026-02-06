@@ -5,8 +5,11 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import Chat from './pages/Chat';
+import Profile from './pages/Profile';
 import History from './pages/History';
+import Community from './pages/Community';
 import Home from './pages/Home';
+import Remedies from './pages/Remedies';
 import Preloader from './components/Preloader';
 import AuthService from './services/authService';
 
@@ -33,14 +36,14 @@ const PublicRoute = ({ children }) => {
 
 function App() {
   const location = useLocation();
-  const hideNavbarRoutes = ['/chat', '/login', '/register', '/forgot-password'];
+  const hideNavbarRoutes = ['/chat', '/login', '/register', '/forgot-password', '/profile'];
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     // Simulate initial loading
     const timer = setTimeout(() => {
       setLoading(false);
-    }, 2500);
+    }, 500);
 
     return () => clearTimeout(timer);
   }, []);
@@ -53,6 +56,10 @@ function App() {
     <>
       {!hideNavbarRoutes.includes(location.pathname) && <Navbar />}
       <Routes>
+        {/* Default route */}
+        <Route path="/" element={<Home />} />
+        <Route path="/remedies" element={<Remedies />} />
+
         <Route path="/login" element={
           <PublicRoute>
             <Login />
@@ -71,14 +78,19 @@ function App() {
 
         <Route path="/chat" element={<Chat />} />
 
+        <Route path="/profile" element={
+          <ProtectedRoute>
+            <Profile />
+          </ProtectedRoute>
+        } />
+
+        <Route path="/community" element={<Community />} />
+
         <Route path="/history" element={
           <ProtectedRoute>
             <History />
           </ProtectedRoute>
         } />
-
-        {/* Default route */}
-        <Route path="/" element={<Home />} />
       </Routes>
     </>
   );
