@@ -1,27 +1,21 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { MessageSquare } from 'lucide-react';
+import { Heart, Brain, Activity } from 'lucide-react';
 import AuthService from '../services/authService';
-import '../styles/global.css';
 
 const LogoIcon = () => (
-    <motion.div
-        style={{
-            width: '35px',
-            height: '35px',
-            background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-            borderRadius: '10px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 4px 6px rgba(16, 185, 129, 0.2)'
-        }}
-        animate={{ scale: [1, 1.05, 1] }}
-        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-    >
-        <MessageSquare size={20} color="white" fill="white" />
-    </motion.div>
+    <div style={{ width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div className="loader-logo-wrapper" style={{ transform: 'scale(0.3)', transformOrigin: 'center', margin: 0 }}>
+            <div className="loader-ring"></div>
+            <Heart size={48} fill="#10b981" color="#10b981" className="loader-heart" />
+            <div className="loader-satellite loader-brain">
+                <Brain size={16} color="#3b82f6" />
+            </div>
+            <div className="loader-satellite loader-pulse">
+                <Activity size={16} color="#10b981" />
+            </div>
+        </div>
+    </div>
 );
 
 const Navbar = () => {
@@ -47,6 +41,7 @@ const Navbar = () => {
                     {isAuthenticated ? (
                         <>
                             <Link to="/chat" style={styles.link}>Chat</Link>
+                            <Link to="/dashboard" style={styles.link}>Dashboard</Link>
                             <Link to="/community" style={styles.link}>Community</Link>
                             <Link to="/history" style={styles.link}>History</Link>
                             <button onClick={handleLogout} style={styles.logoutBtn}>

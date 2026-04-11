@@ -10,6 +10,7 @@ import FeatureHighlight from '../components/FeatureHighlight';
 import RemediesHighlight from '../components/RemediesHighlight';
 import ProcessCards from '../components/ProcessCards';
 import '../styles/landing.css';
+import logoVideo from '../assets/arogya gpt video.mp4';
 
 
 
@@ -48,47 +49,6 @@ const Home = () => {
             stagger: 0.2,
             ease: "power3.out",
             delay: 0.2
-        })
-            .from(".orbit-core", {
-                scale: 0,
-                opacity: 0,
-                duration: 0.8,
-                ease: "back.out(1.7)"
-            }, "-=0.5")
-            .from(".orbit-ring", {
-                scale: 0,
-                opacity: 0,
-                duration: 0.8,
-                stagger: 0.1,
-                ease: "power2.out"
-            }, "-=0.6");
-
-        // Continuous rotation for rings
-        gsap.to(".ring-1", {
-            rotation: 360,
-            duration: 20,
-            repeat: -1,
-            ease: "none"
-        });
-
-        gsap.to(".ring-2", {
-            rotation: -360,
-            duration: 25,
-            repeat: -1,
-            ease: "none"
-        });
-
-        // Floating animation for icons
-        gsap.to(".orbiting-item", {
-            y: -5,
-            duration: 1.5,
-            yoyo: true,
-            repeat: -1,
-            ease: "sine.inOut",
-            stagger: {
-                each: 0.5,
-                from: "random"
-            }
         });
 
     }, { scope: container });
@@ -160,36 +120,15 @@ const Home = () => {
                     className="hero-image-container"
                 >
                     <div className="hero-animation-container">
-                        <div className="orbit-core">
-                            <Heart size={48} color="#10b981" fill="#e0f2fe" strokeWidth={1.5} />
-                            <div className="core-pulse"></div>
-                        </div>
-
-                        {/* Ring 1 - Inner */}
-                        <div className="orbit-ring ring-1">
-                            <div className="orbiting-item item-1">
-                                <div className="orbit-icon-bg">
-                                    <Zap size={20} color="#3b82f6" fill="#3b82f6" />
-                                </div>
-                            </div>
-                            <div className="orbiting-item item-2">
-                                <div className="orbit-icon-bg">
-                                    <Activity size={20} color="#8b5cf6" />
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Ring 2 - Outer */}
-                        <div className="orbit-ring ring-2">
-                            <div className="orbiting-item item-3">
-                                <div className="orbit-icon-bg">
-                                    <Shield size={24} color="#f59e0b" fill="#f59e0b" />
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Decorative background pulse */}
-                        <div className="hero-circle-bg"></div>
+                        <video 
+                            className="hero-video"
+                            autoPlay 
+                            loop 
+                            muted 
+                            playsInline 
+                        >
+                            <source src={logoVideo} type="video/mp4" />
+                        </video>
                     </div>
                 </motion.div>
 

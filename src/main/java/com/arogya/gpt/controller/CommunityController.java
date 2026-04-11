@@ -21,8 +21,16 @@ public class CommunityController {
     private CommunityService communityService;
 
     @GetMapping("/posts")
-    public ResponseEntity<List<RemedyPost>> getAllPosts() {
-        return ResponseEntity.ok(communityService.getAllPosts());
+    public ResponseEntity<List<RemedyPost>> getAllPosts(Authentication authentication) {
+        Long userId = null;
+        if (authentication != null) {
+            try {
+                userId = Long.parseLong(authentication.getName());
+            } catch (NumberFormatException e) {
+                // Ignore, keep userId as null
+            }
+        }
+        return ResponseEntity.ok(communityService.getAllPosts(userId));
     }
 
     @PostMapping("/posts")

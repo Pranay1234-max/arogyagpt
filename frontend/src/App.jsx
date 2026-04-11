@@ -10,6 +10,8 @@ import History from './pages/History';
 import Community from './pages/Community';
 import Home from './pages/Home';
 import Remedies from './pages/Remedies';
+import Dashboard from './pages/Dashboard';
+import SymptomChecker from './pages/SymptomChecker';
 import Preloader from './components/Preloader';
 import AuthService from './services/authService';
 
@@ -89,6 +91,18 @@ function App() {
         <Route path="/history" element={
           <ProtectedRoute>
             <History />
+          </ProtectedRoute>
+        } />
+
+        <Route path="/dashboard" element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        } />
+
+        <Route path="/symptom-checker" element={
+          <ProtectedRoute>
+            <SymptomChecker />
           </ProtectedRoute>
         } />
       </Routes>

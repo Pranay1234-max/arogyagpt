@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Heart, MessageCircle, Share2, Download, Bookmark, Send } from 'lucide-react';
 import AuthService from '../../services/authService';
-import html2canvas from 'html2canvas';
+import html2pdf from 'html2pdf.js';
 import api from '../../api/axios';
 
 const PostCard = ({ post }) => {
@@ -66,14 +66,39 @@ const PostCard = ({ post }) => {
         }
     };
 
+    const handleShare = async () => {
+        const shareData = {
+            title: `Post by ${post.user?.fullName || 'User'}`,
+            text: post.caption,
+            url: window.location.href
+        };
+
+        if (navigator.share) {
+            try {
+                await navigator.share(shareData);
+            } catch (error) {
+                console.error('Error sharing:', error);
+            }
+        } else {
+            try {
+                await navigator.clipboard.writeText(window.location.href);
+                alert('Link copied to clipboard!');
+            } catch (err) {
+                console.error('Failed to copy link:', err);
+            }
+        }
+    };
+
     const handleDownload = () => {
         const element = document.getElementById(`post-${post.id}`);
-        html2canvas(element).then(canvas => {
-            const link = document.createElement('a');
-            link.download = `remedy-${post.id}.png`;
-            link.href = canvas.toDataURL();
-            link.click();
-        });
+        const opt = {
+            margin: 0.5,
+            filename: `post-${post.id}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save();
     };
 
     return (
@@ -140,7 +165,12 @@ const PostCard = ({ post }) => {
                         style={{ cursor: 'pointer' }}
                         onClick={toggleComments}
                     />
-                    <Share2 size={24} className="action-icon" style={{ cursor: 'pointer' }} />
+                    <Share2
+                        size={24}
+                        className="action-icon"
+                        style={{ cursor: 'pointer' }}
+                        onClick={handleShare}
+                    />
                 </div>
                 <div style={{ display: 'flex', gap: '1rem' }}>
                     <Download size={24} className="action-icon" onClick={handleDownload} style={{ cursor: 'pointer' }} />

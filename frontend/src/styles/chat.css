@@ -130,6 +130,84 @@ body {
     color: var(--primary);
 }
 
+.symptom-card {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    border-radius: 16px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 15px -3px rgba(37, 99, 235, 0.3);
+}
+
+.symptom-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px -5px rgba(37, 99, 235, 0.4);
+}
+
+.symptom-card-icon-wrapper {
+    width: 36px;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+    position: relative;
+    z-index: 2;
+}
+
+.symptom-card-title {
+    color: #10b981; /* Green color as seen in the image */
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin: 0 0 0.5rem 0;
+    position: relative;
+    z-index: 2;
+}
+
+.symptom-card-desc {
+    color: white;
+    font-size: 0.85rem;
+    margin: 0 0 1.25rem 0;
+    opacity: 0.9;
+    line-height: 1.4;
+    position: relative;
+    z-index: 2;
+}
+
+.symptom-card-btn {
+    background: white;
+    color: #2563eb;
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+    transition: background 0.2s;
+}
+
+.symptom-card-btn:hover {
+    background: #f8fafc;
+}
+
+.symptom-card-bg-icon {
+    position: absolute;
+    bottom: -20px;
+    left: 20px;
+    color: rgba(255, 255, 255, 0.15);
+    z-index: 1;
+}
+
 .history-section {
     flex: 1;
     overflow-y: auto;
@@ -379,7 +457,6 @@ body {
 .suggestion-card {
     flex: 1;
     background: white;
-    border: 1px solid var(--border-color);
     border-radius: 16px;
     padding: 1.5rem;
     display: flex;
@@ -1001,4 +1078,58 @@ body {
 
 .message-wrapper.user .message-bubble blockquote {
     background: rgba(255, 255, 255, 0.1);
+}
+
+/* Responsive Adjustments for Chat Page */
+@media (max-width: 768px) {
+    .app-layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        height: auto;
+        max-height: 40vh;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        padding: 1rem;
+    }
+
+    .chat-main {
+        height: 60vh;
+    }
+
+    .chat-header {
+        padding: 1rem;
+    }
+
+    .messages-area {
+        padding: 0 1rem; /* Added horizontal padding for mobile */
+    }
+
+    .message-bubble {
+        max-width: 85%;
+    }
+}
+
+@media (max-width: 480px) {
+    .chat-main {
+        padding: 0 0.5rem;
+    }
+    
+    .messages-area {
+        padding: 0 1rem;
+    }
+    
+    .message-bubble {
+        max-width: 90%;
+    }
+    
+    .input-footer {
+        padding: 1rem;
+    }
+    
+    .suggestion-card {
+        padding: 1rem;
+    }
 }

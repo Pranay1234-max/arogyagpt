@@ -46,7 +46,7 @@ const Register = () => {
     };
 
     return (
-        <div className="auth-premium-container">
+        <div className="auth-premium-container mobile-padded">
             {/* Back Button */}
             <div className="back-btn-wrapper">
                 <Link to="/" className="back-link">

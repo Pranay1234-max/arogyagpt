@@ -43,6 +43,18 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+@media (max-width: 768px) {
+  .mobile-padded {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+  
+  .symptom-checker-grid {
+    grid-template-columns: 1fr !important;
+    gap: 2rem !important;
+  }
+}
+
 h1, h2, h3, h4, h5, h6 {
   color: var(--primary-dark);
   margin-bottom: 0.5rem;

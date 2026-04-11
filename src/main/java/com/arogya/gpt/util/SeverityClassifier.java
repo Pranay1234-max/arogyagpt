@@ -18,7 +18,9 @@ public class SeverityClassifier {
         "severe abdominal pain", "coughing blood", "vomiting blood", "blood in stool",
         "severe allergic reaction", "anaphylaxis", "choking", "intense pain",
         "crushing pain", "radiating pain", "numbness in face", "slurred speech",
-        "confusion", "disorientation", "high fever", "fever above 103", "severe dehydration"
+        "confusion", "disorientation", "high fever", "fever above 103", "severe dehydration",
+        "meet a doctor immediately", "consult a doctor immediately", "see a doctor immediately",
+        "त्वरित डॉक्टरांना भेटा", "डॉक्टरांचा सल्ला घ्या", "तुरंत डॉक्टर से मिलें", "डॉक्टर को दिखाएं"
     );
     
     // Medium severity keywords - should consult doctor

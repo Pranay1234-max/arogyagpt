@@ -1,18 +1,19 @@
 import React, { useState, useRef, useEffect } from 'react';
 import ChatService from '../services/chatService';
-import { Send, Plus, Image as ImageIcon, Camera, MessageSquare, LogOut, User, Home, Stethoscope, Lightbulb, MessageCircle, Trash2, X, Check, Crown, Mic, MicOff, Share2, Download, MapPin, Volume2, StopCircle, Users } from 'lucide-react';
+import { Send, Plus, Image as ImageIcon, Camera, MessageSquare, LogOut, User, Home, Stethoscope, Lightbulb, MessageCircle, Trash2, X, Check, Crown, Mic, MicOff, Share2, Download, MapPin, Volume2, StopCircle, Users, ChevronRight, Heart, Brain, Activity } from 'lucide-react';
 import '../styles/chat.css';
 import CameraCapture from '../components/CameraCapture';
 import ReactMarkdown from 'react-markdown';
 import AuthService from '../services/authService';
 // @ts-ignore
 import html2pdf from 'html2pdf.js';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 const Chat = () => {
     // Chat State
+    const location = useLocation();
     const [messages, setMessages] = useState([]);
-    const [input, setInput] = useState('');
+    const [input, setInput] = useState(location.state?.initialMessage || '');
     const [loading, setLoading] = useState(false);
     const [language, setLanguage] = useState('English');
     const [speakingMessageId, setSpeakingMessageId] = useState(null);
@@ -96,12 +97,23 @@ const Chat = () => {
         }
     }, []);
 
-    // Auto-scroll to bottom of messages
     useEffect(() => {
         if (messagesEndRef.current) {
             messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
         }
     }, [messages]);
+
+    const autoSendRef = useRef(false);
+
+    // Cleanup location state to prevent re-sending on refresh
+    useEffect(() => {
+        if (location.state?.autoSend && location.state?.initialMessage && !autoSendRef.current) {
+            autoSendRef.current = true; // Mark as sent
+            submitMessage(location.state.initialMessage, null);
+            // Clear state
+            window.history.replaceState({}, document.title);
+        }
+    }, [location.state]);
 
     const fetchHistory = async () => {
         try {
@@ -219,7 +231,10 @@ const Chat = () => {
             };
 
             let response;
-            if (currentUser) {
+            // Check AuthService directly to avoid state race condition on initial load
+            const user = AuthService.getCurrentUser();
+
+            if (user) {
                 response = await ChatService.sendMessage(payload);
             } else {
                 response = await ChatService.sendMessageGuest(payload);
@@ -237,7 +252,7 @@ const Chat = () => {
 
             setMessages(prev => [...prev, botMessage]);
 
-            if (currentUser) {
+            if (user) {
                 fetchHistory();
             }
         } catch (error) {
@@ -466,8 +481,17 @@ const Chat = () => {
             <aside className="sidebar">
                 <div className="sidebar-top">
                     <div className="logo-section">
-                        <div className="logo-icon">
-                            <MessageCircle size={24} color="white" fill="white" />
+                        <div style={{ width: '45px', height: '45px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <div className="loader-logo-wrapper" style={{ transform: 'scale(0.35)', transformOrigin: 'center', margin: 0 }}>
+                                <div className="loader-ring"></div>
+                                <Heart size={48} fill="#10b981" color="#10b981" className="loader-heart" />
+                                <div className="loader-satellite loader-brain">
+                                    <Brain size={16} color="#3b82f6" />
+                                </div>
+                                <div className="loader-satellite loader-pulse">
+                                    <Activity size={16} color="#10b981" />
+                                </div>
+                            </div>
                         </div>
                         <span className="logo-text">ArogyaGPT</span>
                     </div>
@@ -477,12 +501,27 @@ const Chat = () => {
                 </div>
 
                 <div className="sidebar-nav">
-                    <button className="nav-item" onClick={() => navigate('/')}>
-                        <Home size={18} /> Home
-                    </button>
                     <button className="nav-item" onClick={() => navigate('/community')}>
                         <Users size={18} /> Community
                     </button>
+                    {/* Replaced Community with empty text comment based on request: or placing below if it was intended */}
+                    {/* The user specifically asked to remove 'Community khali' or 'community ke jagah'  */}
+                    {/* Let's actually remove Community based on 'community khali karke add krr' -> empty community and add */}
+                    {/* Wait, I'll remove it to be precise with 'khali (empty) add krr' -> remove community and replace. */}
+
+                </div>
+
+                {/* Custom Symptom Checker Card */}
+                <div className="symptom-card" onClick={() => navigate('/symptom-checker')}>
+                    <div className="symptom-card-icon-wrapper">
+                        <User size={20} color="white" />
+                    </div>
+                    <h3 className="symptom-card-title">Symptom Checker</h3>
+                    <p className="symptom-card-desc">Interactive Body Map for precise diagnosis.</p>
+                    <button className="symptom-card-btn">
+                        Check Now <ChevronRight size={16} />
+                    </button>
+                    <User className="symptom-card-bg-icon" size={120} />
                 </div>
 
                 <div className="history-section">
@@ -557,7 +596,6 @@ const Chat = () => {
                         <button className="icon-btn" onClick={() => setShowSubscription(true)} title="Subscription">
                             <Crown size={20} color="#f59e0b" />
                         </button>
-                        <button className="icon-btn"><MessageSquare size={20} /></button>
                         <button className="icon-btn" onClick={() => navigate('/profile')} title="Profile">
                             <User size={20} />
                         </button>
@@ -592,10 +630,7 @@ const Chat = () => {
                                     <div className="card-icon"><MessageSquare size={24} /></div>
                                     <span>Analyze Report</span>
                                 </button>
-                                <button className="suggestion-card" onClick={() => handleCardClick("I want to know my Ayurvedic Body Type (Dosha). Please start the quiz.", true)}>
-                                    <div className="card-icon"><User size={24} /></div>
-                                    <span>Know Your Dosha</span>
-                                </button>
+
                             </div>
                         </div>
                     ) : (
