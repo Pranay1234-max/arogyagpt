@@ -42,7 +42,9 @@ public class ChatServiceImpl implements ChatService {
                         "Suggest ingredients user likely has (Ginger, Tulsi, Honey, Turmeric, Aloe Vera). " +
                         "Understand transliterated Hindi/Marathi. " +
                         "Reply in same language as user. " +
-                        "If image is medical report, extract values, analyze HIGH/LOW, explain simply, and suggest diet.";
+                        "If you recommend a specific doctor or specialist, always provide a Google Maps search link to find them formatted exactly as: [Find Specialist Near Me](https://www.google.com/maps/search/Specialist+Name+near+me) " +
+                        "If image is medical report, extract values, analyze HIGH/LOW, explain simply, and suggest diet. " +
+                        "IMPORTANT: At the very end of your response, you MUST suggest exactly 3 short follow-up questions the user might ask next. Format them exactly as follows: |SUGGESTION|Question 1|SUGGESTION|Question 2|SUGGESTION|Question 3";
 
         private static final String MEDICAL_DISCLAIMER = "\n\n⚠️ Disclaimer:\n" +
                         "This is AI-generated guidance. Consult a doctor.";
@@ -55,7 +57,13 @@ public class ChatServiceImpl implements ChatService {
                         String language = request.getLanguage();
 
                         String aiResponse = callGemini(userMessage, imageBase64, language);
-                        String finalResponse = aiResponse + MEDICAL_DISCLAIMER;
+                        String finalResponse;
+                        if (aiResponse.contains("|SUGGESTION|")) {
+                            int idx = aiResponse.indexOf("|SUGGESTION|");
+                            finalResponse = aiResponse.substring(0, idx) + MEDICAL_DISCLAIMER + "\n\n" + aiResponse.substring(idx);
+                        } else {
+                            finalResponse = aiResponse + MEDICAL_DISCLAIMER;
+                        }
 
                         String severityLevel = severityClassifier.classifySeverity(userMessage + " " + finalResponse);
 
@@ -67,6 +75,40 @@ public class ChatServiceImpl implements ChatService {
                                         request.getSessionId());
 
                         chatDao.save(chatHistory);
+
+                        return new ChatResponse(
+                                        true,
+                                        "Response generated successfully",
+                                        finalResponse,
+                                        severityLevel);
+
+        } catch (Exception e) {
+                        e.printStackTrace();
+                        return new ChatResponse(
+                                        false,
+                                        "Failed to generate response: " + e.getMessage(),
+                                        null,
+                                        null);
+                }
+        }
+
+        @Override
+        public ChatResponse sendMessageGuest(ChatRequest request) {
+                try {
+                        String userMessage = request.getMessage();
+                        String imageBase64 = request.getImage();
+                        String language = request.getLanguage();
+
+                        String aiResponse = callGemini(userMessage, imageBase64, language);
+                        String finalResponse;
+                        if (aiResponse.contains("|SUGGESTION|")) {
+                            int idx = aiResponse.indexOf("|SUGGESTION|");
+                            finalResponse = aiResponse.substring(0, idx) + MEDICAL_DISCLAIMER + "\n\n" + aiResponse.substring(idx);
+                        } else {
+                            finalResponse = aiResponse + MEDICAL_DISCLAIMER;
+                        }
+
+                        String severityLevel = severityClassifier.classifySeverity(userMessage + " " + finalResponse);
 
                         return new ChatResponse(
                                         true,

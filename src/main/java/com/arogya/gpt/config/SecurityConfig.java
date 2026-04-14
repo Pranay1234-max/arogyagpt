@@ -25,7 +25,7 @@ public class SecurityConfig {
                 .cors(cors -> cors.configure(http))
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**", "/api/community/images/**").permitAll()
+                        .requestMatchers("/api/auth/**", "/api/community/images/**", "/api/chat/guest").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/community/**").permitAll()
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session

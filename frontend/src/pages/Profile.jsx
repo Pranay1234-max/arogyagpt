@@ -115,25 +115,24 @@ const Profile = () => {
                     </div>
                 </div>
 
-                {/* Stats Cards */}
                 <div className="stats-container">
                     <div className="stat-card">
-                        <div>
-                            <div className="stat-icon blue"><MessageSquare size={28} /></div>
+                        <div className="stat-icon blue"><MessageSquare size={32} /></div>
+                        <div className="stat-info">
                             <h2 className="stat-value">{totalChats}</h2>
                             <span className="stat-label">Total Consultations</span>
                         </div>
                     </div>
                     <div className="stat-card">
-                        <div>
-                            <div className="stat-icon purple"><CalendarIcon size={28} /></div>
+                        <div className="stat-icon purple"><CalendarIcon size={32} /></div>
+                        <div className="stat-info">
                             <h2 className="stat-value">{thisMonthChats}</h2>
                             <span className="stat-label">Consultations This Month</span>
                         </div>
                     </div>
                     <div className="stat-card">
-                        <div>
-                            <div className="stat-icon green"><Shield size={28} /></div>
+                        <div className="stat-icon green"><Shield size={32} /></div>
+                        <div className="stat-info">
                             <h2 className="stat-value">{healthScore}%</h2>
                             <span className="stat-label">Overall Health Score</span>
                         </div>

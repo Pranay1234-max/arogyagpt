@@ -38,6 +38,23 @@ public class ChatController {
         }
     }
 
+    @PostMapping("/guest")
+    public ResponseEntity<ChatResponse> sendMessageGuest(
+            @RequestBody ChatRequest request) {
+        try {
+            ChatResponse response = chatService.sendMessageGuest(request);
+
+            if (response.isSuccess()) {
+                return ResponseEntity.ok(response);
+            } else {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ChatResponse(false, "Error: " + e.getMessage(), null, null));
+        }
+    }
+
     @GetMapping("/history")
     public ResponseEntity<List<ChatHistoryResponse>> getChatHistory(Authentication authentication) {
         try {

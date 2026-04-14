@@ -8,6 +8,8 @@ import java.util.List;
 public interface ChatService {
 
     ChatResponse sendMessage(ChatRequest request, Long userId);
+    
+    ChatResponse sendMessageGuest(ChatRequest request);
 
     List<ChatHistoryResponse> getChatHistory(Long userId);
 

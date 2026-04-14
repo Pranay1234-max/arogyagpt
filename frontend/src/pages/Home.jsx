@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { Link } from 'react-router-dom';
-import { Shield, Zap, Heart, MessageSquare, Activity, Brain } from 'lucide-react';
+import { Shield, Zap, Heart, MessageSquare, Activity, Brain, Stethoscope } from 'lucide-react';
 import { motion } from 'framer-motion';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
@@ -10,8 +10,6 @@ import FeatureHighlight from '../components/FeatureHighlight';
 import RemediesHighlight from '../components/RemediesHighlight';
 import ProcessCards from '../components/ProcessCards';
 import '../styles/landing.css';
-import logoVideo from '../assets/arogya gpt video.mp4';
-
 
 
 
@@ -112,23 +110,40 @@ const Home = () => {
                     </motion.div>
                 </motion.div>
 
-                {/* Orbiting Heart Animation */}
+                {/* Orbiting Logo Animation */}
                 <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 1, delay: 0.3 }}
                     className="hero-image-container"
                 >
-                    <div className="hero-animation-container">
-                        <video 
-                            className="hero-video"
-                            autoPlay 
-                            loop 
-                            muted 
-                            playsInline 
-                        >
-                            <source src={logoVideo} type="video/mp4" />
-                        </video>
+                    <div className="hero-animation-container" style={{ minHeight: '400px' }}>
+                        <div className="orbit-core" style={{ width: '140px', height: '140px', flexDirection: 'column' }}>
+                            <Heart size={42} color="#10b981" fill="#10b981" style={{ marginBottom: '8px' }} />
+                            <span style={{ fontWeight: 800, fontSize: '1rem', color: '#1e293b' }}>ArogyaGPT</span>
+                            <div className="core-pulse"></div>
+                        </div>
+
+                        <div className="orbit-ring ring-1">
+                            <div className="orbiting-item item-1">
+                                <div className="orbit-icon-bg"><Activity size={24} color="#10b981" /></div>
+                            </div>
+                            <div className="orbiting-item item-2">
+                                <div className="orbit-icon-bg"><Stethoscope size={24} color="#ef4444" /></div>
+                            </div>
+                            <div className="orbiting-item item-4">
+                                <div className="orbit-icon-bg"><Heart size={24} color="#ec4899" /></div>
+                            </div>
+                        </div>
+
+                        <div className="orbit-ring ring-2">
+                            <div className="orbiting-item item-3">
+                                <div className="orbit-icon-bg"><Brain size={24} color="#8b5cf6" /></div>
+                            </div>
+                            <div className="orbiting-item item-5">
+                                <div className="orbit-icon-bg"><Shield size={24} color="#3b82f6" /></div>
+                            </div>
+                        </div>
                     </div>
                 </motion.div>
 

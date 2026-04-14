@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import ChatService from '../services/chatService';
-import { Send, Plus, Image as ImageIcon, Camera, MessageSquare, LogOut, User, Home, Stethoscope, Lightbulb, MessageCircle, Trash2, X, Check, Crown, Mic, MicOff, Share2, Download, MapPin, Volume2, StopCircle, Users, ChevronRight, Heart, Brain, Activity } from 'lucide-react';
+import { Send, Plus, Image as ImageIcon, Camera, MessageSquare, LogOut, User, Home, Stethoscope, Lightbulb, MessageCircle, Trash2, X, Check, Crown, Mic, MicOff, Share2, Download, MapPin, Volume2, StopCircle, Users, ChevronRight, Heart, Brain, Activity, ArrowLeft } from 'lucide-react';
 import '../styles/chat.css';
+import '../styles/preloader.css';
 import CameraCapture from '../components/CameraCapture';
 import ReactMarkdown from 'react-markdown';
 import AuthService from '../services/authService';
@@ -319,17 +320,17 @@ const Chat = () => {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
                     const { latitude, longitude } = position.coords;
-                    const url = `https://www.google.com/maps/search/Ayurvedic+Doctor/@${latitude},${longitude},14z`;
+                    const url = `https://www.google.com/maps/search/Doctor+near+me/@${latitude},${longitude},14z`;
                     window.open(url, '_blank');
                 },
                 (error) => {
                     // Fallback if location denied
                     console.warn("Location denied", error);
-                    window.open('https://www.google.com/maps/search/Ayurvedic+Doctor+near+me', '_blank');
+                    window.open('https://www.google.com/maps/search/Doctor+near+me', '_blank');
                 }
             );
         } else {
-            window.open('https://www.google.com/maps/search/Ayurvedic+Doctor+near+me', '_blank');
+            window.open('https://www.google.com/maps/search/Doctor+near+me', '_blank');
         }
     };
 
@@ -378,6 +379,54 @@ const Chat = () => {
         window.speechSynthesis.speak(utterance);
     };
 
+    const handleRazorpayPayment = async (plan, amount) => {
+        // Read key securely from environment variables (Vite uses import.meta.env)
+        const RAZORPAY_KEY = import.meta.env.VITE_RAZORPAY_KEY; 
+
+        if (!RAZORPAY_KEY) {
+            alert(`Simulation: You selected the ${plan} plan for ₹${amount}.\n\nTo make this fully functional, add your test key to your .env file as:\nVITE_RAZORPAY_KEY=rzp_test_YourKeyHere\n\nThen restart the development server!`);
+            setShowSubscription(false);
+            return;
+        }
+
+        const loadScript = () => new Promise((resolve) => {
+            const script = document.createElement('script');
+            script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+            script.onload = () => resolve(true);
+            script.onerror = () => resolve(false);
+            document.body.appendChild(script);
+        });
+
+        const res = await loadScript();
+        if (!res) {
+            alert('Razorpay SDK failed to load. Please check your connection.');
+            return;
+        }
+
+        const options = {
+            key: RAZORPAY_KEY,
+            amount: amount * 100, // Amount in paise
+            currency: 'INR',
+            name: 'ArogyaGPT Premium',
+            description: `${plan} Subscription`,
+            image: 'https://cdn-icons-png.flaticon.com/512/3208/3208940.png',
+            handler: function (response) {
+                alert(`Payment Successful! Plan: ${plan}\nPayment ID: ${response.razorpay_payment_id}`);
+                setShowSubscription(false);
+            },
+            prefill: {
+                name: currentUser?.fullName || 'Guest User',
+                email: currentUser?.email || 'guest@example.com',
+            },
+            theme: {
+                color: '#059669'
+            }
+        };
+
+        const paymentObject = new window.Razorpay(options);
+        paymentObject.open();
+    };
+
     return (
         <div className="app-layout">
             <CameraCapture
@@ -390,8 +439,11 @@ const Chat = () => {
             {showSubscription && (
                 <div className="subscription-overlay">
                     <div className="subscription-modal">
-                        <button className="close-modal" onClick={() => setShowSubscription(false)}>
+                        <button className="close-modal" onClick={() => setShowSubscription(false)} style={{ right: '1.5rem' }}>
                             <X size={24} />
+                        </button>
+                        <button className="back-btn-modal" onClick={() => setShowSubscription(false)}>
+                            <ArrowLeft size={20} /> <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>Back to Chat</span>
                         </button>
                         <div className="sub-header">
                             <Crown size={40} color="#f59e0b" fill="#f59e0b" />
@@ -401,25 +453,41 @@ const Chat = () => {
 
                         <div className="pricing-cards">
                             <div className="price-card">
+                                <h3>Weekly</h3>
+                                <div className="price">₹49<span>/wk</span></div>
+                                <ul className="features">
+                                    <li><Check size={16} color="#10b981" /> Unlimited Consultations</li>
+                                    <li><Check size={16} color="#10b981" /> Basic Image Analysis</li>
+                                    <li><Check size={16} color="#10b981" /> 7-Day Chat History</li>
+                                    <li><Check size={16} color="#10b981" /> Standard Response Time</li>
+                                </ul>
+                                <button className="sub-btn" onClick={() => handleRazorpayPayment('Weekly', 49)}>Choose Weekly</button>
+                            </div>
+                            <div className="price-card popular">
+                                <div className="popular-tag">Most Popular</div>
                                 <h3>Monthly</h3>
                                 <div className="price">₹199<span>/mo</span></div>
                                 <ul className="features">
-                                    <li><Check size={16} color="#10b981" /> Unlimited Questions</li>
-                                    <li><Check size={16} color="#10b981" /> Image Analysis</li>
-                                    <li><Check size={16} color="#10b981" /> Chat History</li>
+                                    <li><Check size={16} color="#10b981" /> Everything in Weekly</li>
+                                    <li><Check size={16} color="#10b981" /> Advanced Diet Planning</li>
+                                    <li><Check size={16} color="#10b981" /> Unlimited Chat History</li>
+                                    <li><Check size={16} color="#10b981" /> Priority AI Response</li>
+                                    <li><Check size={16} color="#10b981" /> AI Health Summaries</li>
                                 </ul>
-                                <button className="sub-btn">Choose Monthly</button>
+                                <button className="sub-btn primary" onClick={() => handleRazorpayPayment('Monthly', 199)}>Choose Monthly</button>
                             </div>
-                            <div className="price-card popular">
-                                <div className="popular-tag">Best Value</div>
+                            <div className="price-card elite">
+                                <div className="popular-tag" style={{ background: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)' }}>Best Value</div>
                                 <h3>Yearly</h3>
                                 <div className="price">₹1,999<span>/yr</span></div>
                                 <ul className="features">
-                                    <li><Check size={16} color="#10b981" /> All Monthly Features</li>
-                                    <li><Check size={16} color="#10b981" /> Priority Support</li>
-                                    <li><Check size={16} color="#10b981" /> Exclusive Guides</li>
+                                    <li><Check size={16} color="#8b5cf6" /> All Monthly Features for 1 yr</li>
+                                    <li><Check size={16} color="#8b5cf6" /> Multi-profile Family Access</li>
+                                    <li><Check size={16} color="#8b5cf6" /> Voice Consultations</li>
+                                    <li><Check size={16} color="#8b5cf6" /> Beta Feature Access</li>
+                                    <li><Check size={16} color="#8b5cf6" /> Printable Health Reports</li>
                                 </ul>
-                                <button className="sub-btn primary">Choose Yearly</button>
+                                <button className="sub-btn elite" onClick={() => handleRazorpayPayment('Yearly', 1999)}>Choose Yearly</button>
                             </div>
                         </div>
                         <p className="secure-note">Secured by Razorpay. Cancel anytime.</p>
@@ -605,9 +673,16 @@ const Chat = () => {
                 <div className="messages-area">
                     {messages.length === 0 ? (
                         <div className="welcome-screen">
-                            <div className="bot-avatar-large">
-                                <div className="bot-icon-inner">
-                                    <div className="bot-eyes"></div>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '2rem', height: '120px' }}>
+                                <div className="loader-logo-wrapper" style={{ margin: 0 }}>
+                                    <div className="loader-ring"></div>
+                                    <Heart size={48} fill="#10b981" color="#10b981" className="loader-heart" />
+                                    <div className="loader-satellite loader-brain">
+                                        <Brain size={16} color="#3b82f6" />
+                                    </div>
+                                    <div className="loader-satellite loader-pulse">
+                                        <Activity size={16} color="#10b981" />
+                                    </div>
                                 </div>
                             </div>
                             <h2>How can I help you today?</h2>
@@ -642,7 +717,32 @@ const Chat = () => {
                                             <img src={msg.image} alt="User upload" className="message-image" />
                                         )}
                                         {msg.sender === 'bot' ? (
-                                            <ReactMarkdown>{msg.text}</ReactMarkdown>
+                                            <>
+                                                <ReactMarkdown 
+                                                    components={{
+                                                        a: ({node, ...props}) => <a target="_blank" rel="noopener noreferrer" {...props} />
+                                                    }}
+                                                >
+                                                    {msg.text.split('|SUGGESTION|')[0]}
+                                                </ReactMarkdown>
+                                                {msg.text.includes('|SUGGESTION|') && (
+                                                    <div className="quick-replies-container">
+                                                        {msg.text.split('|SUGGESTION|').slice(1).map((suggestion, sIdx) => {
+                                                            const cleanSuggestion = suggestion.trim();
+                                                            if(!cleanSuggestion) return null;
+                                                            return (
+                                                                <button 
+                                                                    key={sIdx}
+                                                                    className="quick-reply-chip"
+                                                                    onClick={() => handleCardClick(cleanSuggestion, true)}
+                                                                >
+                                                                    {cleanSuggestion}
+                                                                </button>
+                                                            )
+                                                        })}
+                                                    </div>
+                                                )}
+                                            </>
                                         ) : (
                                             <div>{msg.text}</div>
                                         )}
